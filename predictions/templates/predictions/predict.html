@@ -1,0 +1,117 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}
+Predict Match | ACCIO
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .team-button {
+        width: 100%;
+        padding: 30px;
+        font-size: 24px;
+        margin: 10px 0;
+    }
+
+    .prediction-status {
+        padding: 20px;
+        background: #0b1424;
+        border-radius: 10px;
+    }
+
+</style>
+
+<div class="card">
+
+    <h1>🏏 Match Prediction</h1>
+
+    <h2>
+        {{ match.team_a }} vs {{ match.team_b }}
+    </h2>
+
+    <p>Venue: {{ match.venue }}</p>
+
+    <p>Status: {{ match.status|upper }}</p>
+
+    <p>Correct prediction: 100 points</p>
+
+    {% if prediction %}
+
+        <div class="prediction-status">
+
+            <h2>Your Prediction</h2>
+
+            <h3>{{ prediction.predicted_team }}</h3>
+
+            {% if prediction.is_settled %}
+
+                <p>
+                    Points earned: {{ prediction.points }}
+                </p>
+
+            {% else %}
+
+                <p>Waiting for match result.</p>
+
+            {% endif %}
+
+        </div>
+
+    {% elif match.status == 'upcoming' %}
+
+        <h2>Who will win?</h2>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <button
+                class="team-button"
+                name="team"
+                value="{{ match.team_a }}">
+
+                {{ match.team_a }}
+
+            </button>
+
+            <button
+                class="team-button"
+                name="team"
+                value="{{ match.team_b }}">
+
+                {{ match.team_b }}
+
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <h2>Predictions Closed</h2>
+
+        <p>
+            Predictions must be submitted before
+            the match starts.
+        </p>
+
+    {% endif %}
+
+    <br>
+
+    <a class="button" href="{% url 'leaderboard' %}">
+        Leaderboard
+    </a>
+
+    <a class="button" href="{% url 'prediction_history' %}">
+        My Predictions
+    </a>
+
+    <a class="button" href="/?match={{ match.id|urlencode }}">
+        Live Score
+    </a>
+
+</div>
+
+{% endblock %}

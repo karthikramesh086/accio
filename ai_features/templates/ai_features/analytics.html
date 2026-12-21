@@ -1,0 +1,532 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}
+Cricket Intelligence | ACCIO
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .analytics-grid {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(210px, 1fr));
+        gap: 15px;
+    }
+
+    .analytics-card {
+        background: #162338;
+        border: 1px solid #263449;
+        border-radius: 15px;
+        padding: 25px;
+    }
+
+    .metric {
+        font-size: 38px;
+        font-weight: bold;
+        color: #38bdf8;
+        margin: 15px 0;
+    }
+
+    .muted {
+        color: #94a3b8;
+    }
+
+    .probability-bar {
+        display: flex;
+        height: 35px;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #334155;
+        margin: 20px 0;
+    }
+
+    #teamABar {
+        background: #38bdf8;
+        transition: width 0.5s;
+    }
+
+    #teamBBar {
+        background: #f59e0b;
+        transition: width 0.5s;
+    }
+
+    .probability-labels {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    .insight {
+        background: #0b1424;
+        border-left: 4px solid #38bdf8;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 6px;
+    }
+
+    .commentary-box {
+        background: #0b1424;
+        padding: 20px;
+        border-radius: 10px;
+        color: #22c55e;
+        line-height: 1.6;
+    }
+
+    .section {
+        margin: 25px 0;
+    }
+
+    .badge {
+        display: inline-block;
+        background: #164e63;
+        padding: 8px 15px;
+        border-radius: 20px;
+        color: #38bdf8;
+    }
+
+</style>
+
+<h1>🧠 Cricket Intelligence</h1>
+
+<h2>
+    {{ match.team_a }} vs {{ match.team_b }}
+</h2>
+
+<p class="muted">
+
+    Statistical analytics powered by ACCIO
+
+</p>
+
+<p id="connection" class="badge">
+
+    Loading analytics...
+
+</p>
+
+<div class="analytics-grid section">
+
+    <div class="analytics-card">
+
+        <p>Current Score</p>
+
+        <div class="metric" id="score">
+            --
+        </div>
+
+    </div>
+
+    <div class="analytics-card">
+
+        <p>Projected Score</p>
+
+        <div class="metric" id="projected">
+            --
+        </div>
+
+    </div>
+
+    <div class="analytics-card">
+
+        <p>Run Rate</p>
+
+        <div class="metric" id="runrate">
+            --
+        </div>
+
+    </div>
+
+    <div class="analytics-card">
+
+        <p>Balls Remaining</p>
+
+        <div class="metric" id="remaining">
+            --
+        </div>
+
+    </div>
+
+</div>
+
+<div class="analytics-card section">
+
+    <h2>Estimated Win Probability</h2>
+
+    <div class="probability-labels">
+
+        <div>
+
+            {{ match.team_a }}
+
+            <h2 id="teamAProbability">
+                --
+            </h2>
+
+        </div>
+
+        <div>
+
+            {{ match.team_b }}
+
+            <h2 id="teamBProbability">
+                --
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="probability-bar">
+
+        <div id="teamABar"></div>
+
+        <div id="teamBBar"></div>
+
+    </div>
+
+    <p id="probabilityMethod" class="muted"></p>
+
+    <p class="muted">
+
+        Experimental statistical estimate,
+        not a trained machine-learning prediction.
+
+    </p>
+
+</div>
+
+<h2>Batting Performance</h2>
+
+<div class="analytics-grid section">
+
+    <div class="analytics-card">
+
+        <p>Fours</p>
+
+        <div class="metric" id="fours">--</div>
+
+    </div>
+
+    <div class="analytics-card">
+
+        <p>Sixes</p>
+
+        <div class="metric" id="sixes">--</div>
+
+    </div>
+
+    <div class="analytics-card">
+
+        <p>Dot Balls</p>
+
+        <div class="metric" id="dots">--</div>
+
+    </div>
+
+    <div class="analytics-card">
+
+        <p>Boundary Runs</p>
+
+        <div class="metric" id="boundaries">--</div>
+
+    </div>
+
+    <div class="analytics-card">
+
+        <p>Dot Ball Percentage</p>
+
+        <div class="metric" id="dotPercentage">
+            --
+        </div>
+
+    </div>
+
+    <div class="analytics-card">
+
+        <p>Wickets Remaining</p>
+
+        <div class="metric" id="wicketsRemaining">
+            --
+        </div>
+
+    </div>
+
+</div>
+
+<div class="analytics-card section">
+
+    <h2>Match Momentum</h2>
+
+    <h3 id="momentum">--</h3>
+
+    <div class="analytics-grid">
+
+        <div>
+
+            <p>Recent Runs</p>
+
+            <div class="metric" id="recentRuns">
+                --
+            </div>
+
+        </div>
+
+        <div>
+
+            <p>Recent Wickets</p>
+
+            <div class="metric" id="recentWickets">
+                --
+            </div>
+
+        </div>
+
+        <div>
+
+            <p>Recent Run Rate</p>
+
+            <div class="metric" id="recentRate">
+                --
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="analytics-card section">
+
+    <h2>Intelligent Commentary</h2>
+
+    <div
+        class="commentary-box"
+        id="intelligentCommentary">
+
+        Waiting for match data...
+
+    </div>
+
+</div>
+
+<div class="analytics-card section">
+
+    <h2>Automated Match Insights</h2>
+
+    <div id="insights"></div>
+
+</div>
+
+<a class="button"
+   href="/?match={{ match.id|urlencode }}">
+
+    Live Score
+
+</a>
+
+<a class="button"
+   href="{% url 'chat_room' match.id %}">
+
+    Fan Chat
+
+</a>
+
+<a class="button"
+   href="{% url 'predict_match' match.id %}">
+
+    Predict Winner
+
+</a>
+
+<script>
+
+    const apiUrl =
+        "{% url 'analytics_api' match.id %}";
+
+    let loading = false;
+
+
+    function setText(id, value) {
+
+        document.getElementById(id).textContent =
+            value ?? "--";
+
+    }
+
+
+    async function loadAnalytics() {
+
+        if (loading) return;
+
+        loading = true;
+
+        try {
+
+            const response = await fetch(apiUrl);
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Unable to load analytics"
+                );
+
+            }
+
+            const data = await response.json();
+
+            setText(
+                "score",
+                `${data.runs}/${data.wickets}`
+            );
+
+            setText(
+                "projected",
+                data.projected_score
+            );
+
+            setText(
+                "runrate",
+                data.run_rate
+            );
+
+            setText(
+                "remaining",
+                data.batting.balls_remaining
+            );
+
+            setText(
+                "fours",
+                data.batting.fours
+            );
+
+            setText(
+                "sixes",
+                data.batting.sixes
+            );
+
+            setText(
+                "dots",
+                data.batting.dot_balls
+            );
+
+            setText(
+                "boundaries",
+                data.batting.boundary_runs
+            );
+
+            setText(
+                "dotPercentage",
+                data.batting.dot_ball_percentage + "%"
+            );
+
+            setText(
+                "wicketsRemaining",
+                data.batting.wickets_remaining
+            );
+
+            const probability = data.win_probability;
+
+            setText(
+                "teamAProbability",
+                probability.team_a === null
+                    ? "--"
+                    : probability.team_a + "%"
+            );
+
+            setText(
+                "teamBProbability",
+                probability.team_b === null
+                    ? "--"
+                    : probability.team_b + "%"
+            );
+
+            document.getElementById(
+                "teamABar"
+            ).style.width =
+                (probability.team_a ?? 0) + "%";
+
+            document.getElementById(
+                "teamBBar"
+            ).style.width =
+                (probability.team_b ?? 0) + "%";
+
+            setText(
+                "probabilityMethod",
+                probability.method
+            );
+
+            setText(
+                "momentum",
+                data.momentum.momentum
+            );
+
+            setText(
+                "recentRuns",
+                data.momentum.recent_runs
+            );
+
+            setText(
+                "recentWickets",
+                data.momentum.recent_wickets
+            );
+
+            setText(
+                "recentRate",
+                data.momentum.recent_run_rate
+            );
+
+            setText(
+                "intelligentCommentary",
+                data.intelligent_commentary
+            );
+
+            const insights =
+                document.getElementById("insights");
+
+            insights.replaceChildren();
+
+            data.insights.forEach(text => {
+
+                const box =
+                    document.createElement("div");
+
+                box.className = "insight";
+
+                box.textContent = text;
+
+                insights.appendChild(box);
+
+            });
+
+            setText(
+                "connection",
+                "🟢 Analytics Updated"
+            );
+
+        } catch (error) {
+
+            setText(
+                "connection",
+                "🔴 Unable to load analytics"
+            );
+
+            console.error(error);
+
+        } finally {
+
+            loading = false;
+
+        }
+
+    }
+
+
+    loadAnalytics();
+
+    setInterval(loadAnalytics, 3000);
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}
+Register | ACCIO
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-card">
+
+    <h1>Create Account</h1>
+
+    <p>Join the ACCIO cricket community.</p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            Create Account
+        </button>
+
+    </form>
+
+    <p>
+
+        Already have an account?
+
+        <a href="{% url 'login_page' %}">
+            Login
+        </a>
+
+    </p>
+
+</div>
+
+{% endblock %}

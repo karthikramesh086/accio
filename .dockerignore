@@ -1,0 +1,15 @@
+myenv/
+.venv*/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.git/
+.vscode/
+.env
+.env.*
+db.sqlite3
+staticfiles/
+backups/
+ACCIO_CODE*.txt
+ACCIO_PHASE*.txt

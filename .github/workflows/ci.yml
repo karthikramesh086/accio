@@ -1,0 +1,43 @@
+name: ACCIO Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure environment
+        run: cp .env.example .env
+
+      - name: Build Docker containers
+        run: docker compose build
+
+      - name: Start services
+        run: docker compose up -d --wait
+
+      - name: Django system check
+        run: docker compose exec -T web python manage.py check
+
+      - name: Run automated tests
+        run: docker compose exec -T web python manage.py test
+
+      - name: Display logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v

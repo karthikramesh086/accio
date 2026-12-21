@@ -1,0 +1,107 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}
+Leaderboard | ACCIO
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 18px;
+        text-align: left;
+        border-bottom: 1px solid #334155;
+    }
+
+    th {
+        background: #0b1424;
+        color: #38bdf8;
+    }
+
+    .points {
+        color: #22c55e;
+        font-weight: bold;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+</style>
+
+<h1>🏆 ACCIO Leaderboard</h1>
+
+<p>Top cricket prediction players.</p>
+
+<div class="card table-container">
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>Settled Predictions</th>
+                <th>Points</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for player in players %}
+
+                <tr>
+
+                    <td>
+
+                        {% if forloop.counter == 1 %}
+                            🥇
+                        {% elif forloop.counter == 2 %}
+                            🥈
+                        {% elif forloop.counter == 3 %}
+                            🥉
+                        {% else %}
+                            {{ forloop.counter }}
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ player.name|default:"Cricket Fan" }}
+                    </td>
+
+                    <td>
+                        {{ player.total_predictions }}
+                    </td>
+
+                    <td class="points">
+                        {{ player.total_points }}
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="4">
+                        No settled predictions yet.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

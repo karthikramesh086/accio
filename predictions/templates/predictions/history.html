@@ -1,0 +1,88 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}
+My Predictions | ACCIO
+{% endblock %}
+
+{% block content %}
+
+<h1>My Predictions</h1>
+
+<div class="card">
+
+    <h2>Total Points</h2>
+
+    <div class="number">
+        {{ total_points }}
+    </div>
+
+</div>
+
+{% for prediction in predictions %}
+
+    <div class="card">
+
+        <h2>
+
+            {{ prediction.match.team_a }}
+
+            vs
+
+            {{ prediction.match.team_b }}
+
+        </h2>
+
+        <p>
+            Your prediction:
+            {{ prediction.predicted_team }}
+        </p>
+
+        {% if prediction.is_settled %}
+
+            {% if prediction.points > 0 %}
+
+                <p style="color:#22c55e;">
+                    Correct Prediction
+                </p>
+
+            {% else %}
+
+                <p style="color:#ef4444;">
+                    Incorrect Prediction
+                </p>
+
+            {% endif %}
+
+            <p>
+                Points: {{ prediction.points }}
+            </p>
+
+        {% else %}
+
+            <p style="color:#f59e0b;">
+                Result Pending
+            </p>
+
+        {% endif %}
+
+        <p>
+            {{ prediction.created_at|date:"d M Y, H:i" }}
+        </p>
+
+    </div>
+
+{% empty %}
+
+    <div class="card">
+
+        You have not submitted any predictions.
+
+    </div>
+
+{% endfor %}
+
+<a class="button" href="{% url 'leaderboard' %}">
+    View Leaderboard
+</a>
+
+{% endblock %}

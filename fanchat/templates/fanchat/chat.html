@@ -1,0 +1,330 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}
+Fan Chat | ACCIO
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .chat-box {
+        background: #162338;
+        border-radius: 15px;
+        padding: 25px;
+    }
+
+    .chat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    #connection {
+        color: #94a3b8;
+    }
+
+    #messages {
+        height: 420px;
+        overflow-y: auto;
+        background: #080f1c;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+
+    .chat-message {
+        background: #1e293b;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        max-width: 80%;
+        overflow-wrap: anywhere;
+    }
+
+    .own-message {
+        background: #164e63;
+        margin-left: auto;
+    }
+
+    .username {
+        color: #38bdf8;
+        font-weight: bold;
+    }
+
+    .timestamp {
+        color: #94a3b8;
+        font-size: 11px;
+        margin-left: 10px;
+    }
+
+    .message-text {
+        margin-top: 8px;
+        white-space: pre-wrap;
+    }
+
+    .chat-input {
+        display: flex;
+        gap: 10px;
+    }
+
+    .chat-input input {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .chat-input button {
+        margin: 0;
+    }
+
+    #error {
+        color: #f87171;
+    }
+
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+</style>
+
+<div class="chat-box">
+
+    <div class="chat-header">
+
+        <h1>🏏 Live Fan Chat</h1>
+
+        <a class="button"
+           href="/?match={{ match.id|urlencode }}">
+
+            Live Score
+
+        </a>
+
+    </div>
+
+    <h2>
+
+        {{ match.team_a }} vs {{ match.team_b }}
+
+    </h2>
+
+    <p id="connection">Connecting...</p>
+
+    <div id="messages"></div>
+
+    <p id="error"></p>
+
+    <form id="chatForm" class="chat-input">
+
+        <input
+            id="messageInput"
+            type="text"
+            placeholder="Type your message..."
+            maxlength="500"
+            autocomplete="off"
+            required
+        >
+
+        <button
+            id="sendButton"
+            type="submit"
+            disabled
+        >
+
+            Send
+
+        </button>
+
+    </form>
+
+</div>
+
+{{ match.id|json_script:"match-id" }}
+{{ user.id|json_script:"current-user-id" }}
+
+<script>
+
+    const matchId = JSON.parse(
+        document.getElementById("match-id").textContent
+    );
+
+    const currentUserId = JSON.parse(
+        document.getElementById("current-user-id").textContent
+    );
+
+    const messages = document.getElementById("messages");
+
+    const input = document.getElementById("messageInput");
+
+    const sendButton = document.getElementById("sendButton");
+
+    const connection = document.getElementById("connection");
+
+    const errorBox = document.getElementById("error");
+
+    const seenMessages = new Set();
+
+    let socket;
+
+    const protocol =
+        location.protocol === "https:" ? "wss:" : "ws:";
+
+
+    function addMessage(data) {
+
+        if (seenMessages.has(data.id)) {
+            return;
+        }
+
+        seenMessages.add(data.id);
+
+        const box = document.createElement("div");
+
+        box.className = "chat-message";
+
+        if (data.user_id === currentUserId) {
+
+            box.classList.add("own-message");
+
+        }
+
+        const username = document.createElement("span");
+
+        username.className = "username";
+
+        username.textContent = data.username;
+
+        const timestamp = document.createElement("span");
+
+        timestamp.className = "timestamp";
+
+        timestamp.textContent = new Date(
+            data.timestamp
+        ).toLocaleTimeString();
+
+        const message = document.createElement("div");
+
+        message.className = "message-text";
+
+        message.textContent = data.message;
+
+        box.append(username, timestamp, message);
+
+        messages.appendChild(box);
+
+        messages.scrollTop = messages.scrollHeight;
+
+    }
+
+
+    function connectChat() {
+
+        socket = new WebSocket(
+
+            `${protocol}//${location.host}/ws/chat/${encodeURIComponent(matchId)}/`
+
+        );
+
+        socket.onopen = function () {
+
+            connection.textContent = "🟢 Connected";
+
+            sendButton.disabled = false;
+
+        };
+
+
+        socket.onmessage = function (event) {
+
+            const data = JSON.parse(event.data);
+
+            if (data.type === "history") {
+
+                data.messages.forEach(addMessage);
+
+            }
+
+            if (data.type === "message") {
+
+                addMessage(data);
+
+                errorBox.textContent = "";
+
+            }
+
+            if (data.type === "error") {
+
+                errorBox.textContent = data.message;
+
+            }
+
+        };
+
+
+        socket.onclose = function (event) {
+
+            sendButton.disabled = true;
+
+            if (event.code === 4401 ||
+                event.code === 4404) {
+
+                connection.textContent =
+                    "Chat unavailable. Please check your login and match.";
+
+                return;
+
+            }
+
+            connection.textContent = "🔴 Reconnecting...";
+
+            setTimeout(connectChat, 3000);
+
+        };
+
+
+        socket.onerror = function () {
+
+            connection.textContent = "Connection error";
+
+        };
+
+    }
+
+
+    document.getElementById("chatForm")
+        .addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            if (!socket ||
+                socket.readyState !== WebSocket.OPEN) {
+
+                errorBox.textContent = "Chat is disconnected.";
+
+                return;
+
+            }
+
+            socket.send(JSON.stringify({
+                message: message
+            }));
+
+            input.value = "";
+
+            input.focus();
+
+        });
+
+
+    connectChat();
+
+</script>
+
+{% endblock %}

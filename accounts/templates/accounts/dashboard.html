@@ -1,0 +1,113 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}
+Dashboard | ACCIO
+{% endblock %}
+
+{% block content %}
+
+<h1>Welcome, {{ user.name }}!</h1>
+
+<p>Your personal cricket dashboard.</p>
+
+<div class="grid">
+
+    <div class="card">
+
+        <p>Total Matches</p>
+
+        <div class="number">
+            {{ total_matches }}
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <p>Live Matches</p>
+
+        <div class="number">
+            {{ live_matches }}
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <p>Completed Matches</p>
+
+        <div class="number">
+            {{ completed_matches }}
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <p>Upcoming Matches</p>
+
+        <div class="number">
+            {{ upcoming_matches }}
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h2>Your Profile</h2>
+
+    <p><strong>Name:</strong> {{ user.name }}</p>
+
+    <p><strong>Email:</strong> {{ user.email }}</p>
+
+    <p><strong>Role:</strong> {{ user.role|title }}</p>
+
+    <p>
+        <strong>Member Since:</strong>
+        {{ user.date_joined|date:"d M Y" }}
+    </p>
+
+</div>
+
+<div class="card">
+
+    <h2>Recent Matches</h2>
+
+    {% for match in recent_matches %}
+
+        <div class="match">
+
+            <h3>
+                {{ match.team_a }} vs {{ match.team_b }}
+            </h3>
+
+            <p>Venue: {{ match.venue }}</p>
+
+            <p>
+                Score: {{ match.runs }}/{{ match.wickets }}
+            </p>
+
+            <p>
+                Status: {{ match.status|upper }}
+            </p>
+
+            <a class="button"
+               href="/?match={{ match.id|urlencode }}">
+
+                View Match
+
+            </a>
+
+        </div>
+
+    {% empty %}
+
+        <p>No matches available.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,480 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}
+Advanced Scorecard | ACCIO
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .score-card {
+        background: #162338;
+        padding: 25px;
+        border-radius: 15px;
+        margin: 20px 0;
+        border: 1px solid #334155;
+    }
+
+    .big-score {
+        font-size: 48px;
+        font-weight: bold;
+        color: #38bdf8;
+        margin: 15px 0;
+    }
+
+    .score-grid {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+    }
+
+    .stat-box {
+        background: #0f172a;
+        padding: 18px;
+        border-radius: 10px;
+    }
+
+    .stat-value {
+        color: #38bdf8;
+        font-size: 28px;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 550px;
+    }
+
+    th, td {
+        text-align: left;
+        padding: 14px;
+        border-bottom: 1px solid #334155;
+    }
+
+    th {
+        color: #38bdf8;
+    }
+
+    .result {
+        color: #22c55e;
+        font-size: 25px;
+        font-weight: bold;
+    }
+
+    .muted {
+        color: #94a3b8;
+    }
+
+    .action-link {
+        display: inline-block;
+        background: #38bdf8;
+        color: #0f172a;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        margin: 5px;
+    }
+
+</style>
+
+<h1>🏏 Advanced Match Scorecard</h1>
+
+<h2>
+    {{ match.team_a }} vs {{ match.team_b }}
+</h2>
+
+<p class="muted">
+    {{ match.venue }}
+</p>
+
+<p id="connection">
+    Loading scorecard...
+</p>
+
+<div class="score-card">
+
+    <h2 id="battingTeam">--</h2>
+
+    <div class="big-score" id="score">
+        --
+    </div>
+
+    <p id="overs">--</p>
+
+    <p id="result" class="result"></p>
+
+    <div class="score-grid">
+
+        <div class="stat-box">
+
+            Current Run Rate
+
+            <div class="stat-value" id="runRate">
+                --
+            </div>
+
+        </div>
+
+        <div class="stat-box">
+
+            Target
+
+            <div class="stat-value" id="target">
+                --
+            </div>
+
+        </div>
+
+        <div class="stat-box">
+
+            Runs Required
+
+            <div class="stat-value" id="required">
+                --
+            </div>
+
+        </div>
+
+        <div class="stat-box">
+
+            Balls Remaining
+
+            <div class="stat-value" id="remaining">
+                --
+            </div>
+
+        </div>
+
+        <div class="stat-box">
+
+            Required Run Rate
+
+            <div class="stat-value" id="requiredRate">
+                --
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div id="inningsContainer"></div>
+
+<a class="action-link"
+   href="/?match={{ match.id|urlencode }}">
+    Live Score
+</a>
+
+<a class="action-link"
+   href="{% url 'analytics_dashboard' match.id %}">
+    Cricket Intelligence
+</a>
+
+<a class="action-link"
+   href="{% url 'chat_room' match.id %}">
+    Fan Chat
+</a>
+
+<script>
+
+    const apiUrl =
+        "{% url 'scorecard_api' match.id %}";
+
+    let loading = false;
+
+    function setText(id, value) {
+
+        document.getElementById(id).textContent =
+            value ?? "--";
+
+    }
+
+    function createTable(headers, rows) {
+
+        const wrapper =
+            document.createElement("div");
+
+        wrapper.className = "table-wrapper";
+
+        const table =
+            document.createElement("table");
+
+        const thead =
+            document.createElement("thead");
+
+        const headerRow =
+            document.createElement("tr");
+
+        headers.forEach(header => {
+
+            const th =
+                document.createElement("th");
+
+            th.textContent = header;
+
+            headerRow.appendChild(th);
+
+        });
+
+        thead.appendChild(headerRow);
+
+        table.appendChild(thead);
+
+        const tbody =
+            document.createElement("tbody");
+
+        rows.forEach(row => {
+
+            const tr =
+                document.createElement("tr");
+
+            row.forEach(value => {
+
+                const td =
+                    document.createElement("td");
+
+                td.textContent = value ?? "--";
+
+                tr.appendChild(td);
+
+            });
+
+            tbody.appendChild(tr);
+
+        });
+
+        table.appendChild(tbody);
+
+        wrapper.appendChild(table);
+
+        return wrapper;
+
+    }
+
+    function heading(text) {
+
+        const element =
+            document.createElement("h3");
+
+        element.textContent = text;
+
+        return element;
+
+    }
+
+    function renderInnings(innings) {
+
+        const card =
+            document.createElement("div");
+
+        card.className = "score-card";
+
+        card.appendChild(
+
+            heading(
+                `Innings ${innings.innings}: ` +
+                `${innings.team}`
+            )
+
+        );
+
+        const summary =
+            document.createElement("p");
+
+        summary.className = "big-score";
+
+        summary.textContent =
+            `${innings.runs}/${innings.wickets}`;
+
+        card.appendChild(summary);
+
+        const details =
+            document.createElement("p");
+
+        details.textContent =
+            `Overs: ${innings.overs} | ` +
+            `Extras: ${innings.extras} | ` +
+            `Run Rate: ${innings.run_rate}`;
+
+        card.appendChild(details);
+
+        card.appendChild(
+            heading("Batting Scorecard")
+        );
+
+        card.appendChild(
+
+            createTable(
+
+                [
+                    "Batter",
+                    "R",
+                    "B",
+                    "4s",
+                    "6s",
+                    "SR",
+                    "Status"
+                ],
+
+                innings.batting.map(player => [
+
+                    player.name,
+                    player.runs,
+                    player.balls,
+                    player.fours,
+                    player.sixes,
+                    player.strike_rate,
+                    player.dismissed
+                        ? "Out"
+                        : "Not Out"
+
+                ])
+
+            )
+
+        );
+
+        card.appendChild(
+            heading("Bowling Scorecard")
+        );
+
+        card.appendChild(
+
+            createTable(
+
+                [
+                    "Bowler",
+                    "O",
+                    "R",
+                    "W",
+                    "Econ"
+                ],
+
+                innings.bowling.map(player => [
+
+                    player.name,
+                    player.overs,
+                    player.runs,
+                    player.wickets,
+                    player.economy
+
+                ])
+
+            )
+
+        );
+
+        return card;
+
+    }
+
+    async function loadScorecard() {
+
+        if (loading) return;
+
+        loading = true;
+
+        try {
+
+            const response = await fetch(
+                apiUrl,
+                {cache: "no-store"}
+            );
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Scorecard unavailable"
+                );
+
+            }
+
+            const data = await response.json();
+
+            setText(
+                "battingTeam",
+                data.batting_team
+            );
+
+            setText(
+                "score",
+                `${data.runs}/${data.wickets}`
+            );
+
+            setText(
+                "overs",
+                `${data.overs} overs | ` +
+                data.status.toUpperCase()
+            );
+
+            setText("runRate", data.run_rate);
+
+            setText("target", data.target || "--");
+
+            setText("required", data.runs_required);
+
+            setText("remaining", data.balls_remaining);
+
+            setText(
+                "requiredRate",
+                data.required_run_rate
+            );
+
+            setText("result", data.result || "");
+
+            const container =
+                document.getElementById(
+                    "inningsContainer"
+                );
+
+            container.replaceChildren();
+
+            data.innings.forEach(innings => {
+
+                container.appendChild(
+                    renderInnings(innings)
+                );
+
+            });
+
+            setText(
+                "connection",
+                data.status === "completed"
+                    ? "🏁 Match Completed"
+                    : "🟢 Scorecard Updated"
+            );
+
+        } catch (error) {
+
+            setText(
+                "connection",
+                "🔴 Unable to load scorecard"
+            );
+
+            console.error(error);
+
+        } finally {
+
+            loading = false;
+
+        }
+
+    }
+
+    loadScorecard();
+
+    setInterval(loadScorecard, 3000);
+
+</script>
+
+{% endblock %}
