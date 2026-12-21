@@ -3,9 +3,9 @@ name: ACCIO Continuous Integration
 on:
   push:
     branches: [main]
+
   pull_request:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,23 +13,35 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+
+    env:
+      POSTGRES_DB: accio
+      POSTGRES_USER: accio
+      POSTGRES_PASSWORD: accio_ci_test_password
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure environment
-        run: cp .env.example .env
+      - name: Configure test environment
+        run: |
+          cp .env.example .env
+          echo "POSTGRES_PASSWORD=accio_ci_test_password" >> "$GITHUB_ENV"
+
+      - name: Validate Docker configuration
+        run: docker compose config --quiet
 
       - name: Build Docker containers
         run: docker compose build
 
-      - name: Start services
+      - name: Start Docker containers
         run: docker compose up -d --wait
 
-      - name: Django system check
+      - name: Run Django system checks
         run: docker compose exec -T web python manage.py check
+
+      - name: Run database migrations
+        run: docker compose exec -T web python manage.py migrate --noinput
 
       - name: Run automated tests
         run: docker compose exec -T web python manage.py test
