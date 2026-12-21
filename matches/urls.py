@@ -1,20 +1,18 @@
 from django.urls import path
+
 from . import views
+
+from predictions.api import (
+    create_over_prediction,
+    over_leaderboard
+)
 
 
 urlpatterns = [
 
-    path(
-        '',
-        views.match_list,
-        name='match_list'
-    ),
+    path('', views.match_list, name='match_list'),
 
-    path(
-        'live/',
-        views.live_score,
-        name='live_score'
-    ),
+    path('live/', views.live_score, name='live_score'),
 
     path(
         '<str:match_id>/scorecard/',
@@ -32,6 +30,18 @@ urlpatterns = [
         '<str:match_id>/balls',
         views.ball_history,
         name='ball_history'
+    ),
+
+    path(
+        '<str:match_id>/predictions',
+        create_over_prediction,
+        name='create_over_prediction'
+    ),
+
+    path(
+        '<str:match_id>/leaderboard',
+        over_leaderboard,
+        name='over_leaderboard'
     ),
 
     path(
