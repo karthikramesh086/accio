@@ -75,7 +75,11 @@ CHANNEL_LAYERS = {
         ),
         'CONFIG': {
             'hosts': [
-                env('REDIS_URL')
+                {
+                    'address': env('REDIS_URL'),
+                    'socket_timeout': None,
+                    'socket_connect_timeout': 10,
+                }
             ],
         },
     },
