@@ -40,7 +40,16 @@ def update_commentary(ball_id):
         commentary = generate_commentary(ball_data)
 
         if not commentary:
-            return
+            if ball.is_wicket:
+                commentary = "Wicket!"
+            elif not ball.is_legal:
+                commentary = f"Extra delivery: {ball.extras} extra runs."
+            elif ball.runs == 0:
+                commentary = "Dot ball."
+            else:
+                commentary = f"{ball.runs} runs scored."
+
+            commentary = "[Fallback] " + commentary
 
         commentary = commentary[:500]
 
@@ -87,3 +96,4 @@ def queue_commentary(ball_id):
         slots.release()
         logger.exception('Unable to queue commentary.')
         return False
+

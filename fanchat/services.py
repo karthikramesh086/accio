@@ -62,7 +62,12 @@ def process_chat_message(user, match_id, message):
     if not allowed:
         return None, 'Maximum five messages per ten seconds.', 429
 
-    if not moderate_message(message):
+    moderation = moderate_message(message)
+
+    if moderation is None:
+        return None, 'AI moderation temporarily unavailable.', 503
+
+    if moderation is False:
         return None, 'Message rejected by AI moderation.', 422
 
     chat = ChatMessage.objects.create(
@@ -80,3 +85,4 @@ def process_chat_message(user, match_id, message):
     }
 
     return data, None, 201
+
