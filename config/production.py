@@ -138,3 +138,11 @@ LOGGING = {
         'level': 'INFO',
     },
 }
+# Support JWT API clients and authenticated browser sessions.
+REST_FRAMEWORK = {
+    **globals().get("REST_FRAMEWORK", {}),
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+}
