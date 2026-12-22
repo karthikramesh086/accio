@@ -1,709 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACCIO | Live Cricket Intelligence</title>
 
-    <title>ACCIO | Cricket Intelligence</title>
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #080f1c;
+    --card: #111c2e;
+    --border: #263449;
+    --blue: #38bdf8;
+    --green: #22c55e;
+    --muted: #a8b5c7;
+}
 
-    <style>
+* { box-sizing: border-box; }
 
-        * {
-            box-sizing: border-box;
-        }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: white;
+    font-family: Arial, sans-serif;
+}
 
-        body {
-            margin: 0;
-            background: #080f1c;
-            color: #ffffff;
-            font-family: Arial, sans-serif;
-        }
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 20px 5%;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+}
 
-        nav {
-            background: #111c2e;
-            padding: 20px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            border-bottom: 1px solid #263449;
-        }
+.logo {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: var(--blue);
+}
 
-        .logo {
-            color: #38bdf8;
-            font-size: 30px;
-            font-weight: bold;
-            letter-spacing: 5px;
-        }
+a {
+    color: var(--blue);
+    text-decoration: none;
+}
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-        }
+nav a { margin-right: 14px; }
 
-        .hero {
-            padding: 45px 20px;
-            text-align: center;
-            background: linear-gradient(
-                135deg, #102b46, #080f1c
-            );
-        }
+.hero {
+    padding: 35px 20px;
+    text-align: center;
+    background: linear-gradient(135deg,#12334b,#080f1c);
+}
 
-        .hero h1 {
-            font-size: 36px;
-            margin: 10px;
-        }
+.hero h1 {
+    margin: 10px 0;
+    font-size: clamp(25px,4vw,42px);
+}
 
-        .hero p {
-            color: #94a3b8;
-        }
+.muted, small { color: var(--muted); }
 
-        .container {
-            max-width: 1100px;
-            margin: auto;
-            padding: 25px 15px;
-        }
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 20px 15px;
+}
 
-        select {
-            width: 100%;
-            background: #162338;
-            color: white;
-            border: 1px solid #334155;
-            padding: 15px;
-            border-radius: 10px;
-            font-size: 16px;
-            margin-bottom: 20px;
-        }
+.grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
 
-        .card {
-            background: #162338;
-            border: 1px solid #263449;
-            padding: 30px;
-            border-radius: 18px;
-            text-align: center;
-            margin-bottom: 20px;
-        }
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
 
-        .score {
-            font-size: 72px;
-            color: #38bdf8;
-            font-weight: bold;
-            margin: 20px 0;
-        }
+.scorecard { text-align: center; }
 
-        .status {
-            color: #22c55e;
-            font-weight: bold;
-        }
+.score {
+    color: var(--blue);
+    font-size: clamp(48px,8vw,80px);
+    font-weight: bold;
+    margin: 18px 0;
+}
 
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-        }
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+}
 
-        .stat {
-            background: #0b1424;
-            padding: 15px;
-            border-radius: 10px;
-        }
+.stat {
+    background: var(--bg);
+    padding: 15px 8px;
+    border-radius: 12px;
+}
 
-        .stat p {
-            color: #94a3b8;
-            font-size: 12px;
-        }
+.stat strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 22px;
+}
 
-        .stat h2 {
-            margin: 8px 0;
-        }
+.badge {
+    display: inline-block;
+    background: #143527;
+    color: #86efac;
+    border-radius: 20px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: bold;
+}
 
-        .commentary {
-            background: #162338;
-            padding: 20px;
-            border-radius: 15px;
-        }
+button, select, input {
+    font: inherit;
+    border-radius: 10px;
+    padding: 12px;
+}
 
-        .ball {
-            background: #0b1424;
-            padding: 15px;
-            margin: 10px 0;
-            border-left: 4px solid #38bdf8;
-            border-radius: 6px;
-        }
+button {
+    background: var(--blue);
+    color: #080f1c;
+    border: 0;
+    cursor: pointer;
+    font-weight: bold;
+}
 
-        .wicket {
-            border-left-color: #ef4444;
-        }
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
 
-        .boundary {
-            border-left-color: #22c55e;
-        }
+button:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
 
-        #connection, #venue {
-            color: #94a3b8;
-        }
+button:focus-visible, a:focus-visible,
+input:focus-visible, select:focus-visible {
+    outline: 3px solid #facc15;
+    outline-offset: 3px;
+}
 
-        footer {
-            text-align: center;
-            padding: 30px;
-            color: #64748b;
-        }
+select, input {
+    background: var(--bg);
+    border: 1px solid #475569;
+    color: white;
+    width: 100%;
+}
 
-        @media(max-width: 600px) {
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0;
+}
 
-            .score {
-                font-size: 50px;
-            }
+.actions button {
+    flex: 1 1 130px;
+}
 
-            .hero h1 {
-                font-size: 25px;
-            }
+.ball {
+    background: var(--bg);
+    border-left: 4px solid var(--blue);
+    padding: 14px;
+    border-radius: 8px;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
 
-            .card {
-                padding: 15px;
-            }
+.wicket { border-left-color: #ef4444; }
+.boundary { border-left-color: #22c55e; }
 
-            .stats {
-                gap: 5px;
-            }
+.feed {
+    max-height: 520px;
+    overflow-y: auto;
+}
 
-            .stat {
-                padding: 8px;
-            }
+.prediction-buttons {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 8px;
+    margin: 15px 0;
+}
 
-        }
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
 
-    </style>
+td, th {
+    text-align: left;
+    padding: 10px 5px;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.message {
+    color: var(--muted);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.error { color: #fca5a5; }
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+}
+
+@media(max-width:800px) {
+    .grid { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+    nav { padding: 15px; }
+}
+</style>
 </head>
 
 <body>
 
 <nav>
-
     <div class="logo">ACCIO</div>
 
     <div>
         <a href="/">Home</a>
-        <a href="#scoreboard">Matches</a>
         <a href="#commentary">Commentary</a>
-        <a href="/admin/">Admin</a>
-    </div>
-
-</nav>
-
-<section class="hero">
-
-    <h1>Cricket Intelligence Platform</h1>
-
-    <p>
-        Live scores • Match statistics • Real-time commentary
-    </p>
-
-</section>
-
-<div class="container" id="scoreboard">
-
-    <h2>Select Match</h2>
-
-    
-    <div style="margin-bottom:20px;text-align:right;">
+        <a href="#predictions">Predictions</a>
 
         {% if user.is_authenticated %}
-
-        <button
-            type="button"
-            onclick="openFanChat()"
-            style="background:#38bdf8;padding:12px 20px;border:0;border-radius:8px;cursor:pointer;font-weight:bold;">
-
-            Open Fan Chat
-
-        </button>
-
+            <span>{{ user.username }}</span>
         {% else %}
-
-        <a href="{% url 'login_page' %}"
-           style="color:#38bdf8;">
-
-            Login to join Fan Chat
-
-        </a>
-
+            <a href="{% url 'login_page' %}">Login</a>
         {% endif %}
-
     </div>
+</nav>
 
+<header class="hero">
+    <span class="badge">REAL-TIME CRICKET</span>
+    <h1>Cricket Intelligence Platform</h1>
+    <p class="muted">
+        Live scores, AI commentary, predictions and fan engagement.
+    </p>
+    <small>Demonstration using simulated cricket data.</small>
+</header>
 
-    <div style="margin-bottom:20px;text-align:right;">
+<main class="container">
 
-        <a href="{% url 'leaderboard' %}"
-           style="color:#38bdf8;margin-right:15px;">
-            Leaderboard
-        </a>
-
-        <button
-            type="button"
-            onclick="openPrediction()"
-            style="background:#22c55e;padding:12px 20px;border:0;border-radius:8px;cursor:pointer;font-weight:bold;">
-
-            Predict Winner
-
-        </button>
-
-    </div>
-
-    <div style="margin-bottom:20px;text-align:right;">
-
-        <button
-            type="button"
-            onclick="openAnalytics()"
-            style="background:#a78bfa;color:#080f1c;padding:12px 20px;border:0;border-radius:8px;cursor:pointer;font-weight:bold;">
-
-            Cricket Intelligence
-
-        </button>
-
-    </div>
-
-    <button
-        id="advancedScorecardButton"
-        type="button"
-        onclick="openAdvancedScorecard()"
-        style="background:#22c55e;color:#0f172a;padding:12px 20px;border:0;border-radius:8px;cursor:pointer;font-weight:bold;margin:10px;">
-
-        Advanced Scorecard
-
-    </button>
-
-<select id="matchSelect">
-        <option>Loading matches...</option>
+    <label for="matchSelect">Select match</label>
+    <select id="matchSelect">
+        <option value="">Loading matches...</option>
     </select>
 
-    <div class="card">
+    <div class="actions">
+        <button onclick="openPage('scorecard')">Scorecard</button>
+        <button onclick="openPage('analytics')">Analytics</button>
+        <button onclick="openPage('chat')">Fan Chat</button>
+        <button onclick="openPage('predictions')">Predict Winner</button>
+    </div>
 
-        <p id="connection">Connecting...</p>
+    <div class="grid">
 
-        <p class="status" id="status">WAITING</p>
+        <section>
 
-        <h2 id="teams">Select a match</h2>
+            <div class="card scorecard">
 
-        <p id="venue"></p>
+                <span id="connection" class="badge" role="status">
+                    Connecting...
+                </span>
 
-        <div class="score" id="score">--/--</div>
+                <p id="status" class="muted">WAITING</p>
 
-        <div class="stats">
+                <h2 id="teams">Loading match...</h2>
+                <p id="venue" class="muted"></p>
+                <p id="battingTeam"></p>
 
-            <div class="stat">
-                <p>OVERS</p>
-                <h2 id="overs">--</h2>
+                <div class="score" id="score">--/--</div>
+
+                <div class="stats">
+                    <div class="stat">
+                        <small>OVERS</small>
+                        <strong id="overs">--</strong>
+                    </div>
+                    <div class="stat">
+                        <small>RUN RATE</small>
+                        <strong id="runrate">--</strong>
+                    </div>
+                    <div class="stat">
+                        <small>INNINGS</small>
+                        <strong id="innings">--</strong>
+                    </div>
+                </div>
+
+                <p id="target" class="muted"></p>
+                <p id="cycle" class="muted"></p>
+
             </div>
 
-            <div class="stat">
-                <p>RUN RATE</p>
-                <h2 id="runrate">--</h2>
+            <div class="card" id="commentary">
+                <h2>Ball-by-Ball Commentary</h2>
+                <small>AI-enhanced live delivery updates</small>
+
+                <div id="feed" class="feed">
+                    <p class="muted">Waiting for deliveries...</p>
+                </div>
             </div>
 
-            <div class="stat">
-                <p>INNINGS</p>
-                <h2 id="innings">--</h2>
+        </section>
+
+        <aside>
+
+            <div class="card" id="predictions">
+
+                <h2>Predict Next Over</h2>
+
+                <p class="muted" id="predictionInfo">
+                    Select a match to predict.
+                </p>
+
+                <div class="prediction-buttons">
+                    <button onclick="predict('0-5')">0-5</button>
+                    <button onclick="predict('6-10')">6-10</button>
+                    <button onclick="predict('11+')">11+</button>
+                </div>
+
+                <small>Correct: 10 points | Adjacent: 3 points</small>
+
+                <p id="predictionMessage" class="message" role="status"></p>
+
             </div>
 
-        </div>
+            <div class="card">
+
+                <h2>Live Leaderboard</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Fan</th>
+                            <th>Points</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard"></tbody>
+                </table>
+
+                <p id="leaderboardMessage" class="message"></p>
+
+            </div>
+
+            <div class="card">
+
+                <h2>Ask the Match AI</h2>
+
+                <p class="muted">
+                    Ask questions about the current match.
+                </p>
+
+                <form id="askForm">
+                    <label for="question">Your question</label>
+
+                    <input id="question"
+                           maxlength="500"
+                           required
+                           placeholder="What is the current run rate?">
+
+                    <button id="askButton"
+                            style="width:100%;margin-top:12px;">
+                        Ask AI
+                    </button>
+                </form>
+
+                <p id="answer" class="message" role="status"></p>
+
+            </div>
+
+        </aside>
 
     </div>
 
-    <div class="commentary">
+</main>
 
-        <h2>Ball-by-Ball Commentary</h2>
+<footer>ACCIO | Cricket Intelligence Platform</footer>
 
-        <div id="commentary"></div>
-
-    </div>
-
-</div>
-
-<footer>
-    ACCIO — Cricket Intelligence Platform
-</footer>
+<form hidden>{% csrf_token %}</form>
 
 <script>
 
-    let socket = null;
-    let currentMatch = null;
-    let reconnectTimer = null;
-    let requestVersion = 0;
-
-    const select = document.getElementById("matchSelect");
-
-    const protocol =
-        location.protocol === "https:" ? "wss:" : "ws:";
-
-
-    async function getJSON(url) {
-
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Unable to load match data");
-        }
-
-        return response.json();
-
-    }
-
-
-    function updateScore(data) {
-
-        document.getElementById("teams").textContent =
-            data.team_a + " vs " + data.team_b;
-
-        document.getElementById("score").textContent =
-            data.runs + "/" + data.wickets;
-
-        document.getElementById("overs").textContent =
-            data.overs;
-
-        document.getElementById("runrate").textContent =
-            data.run_rate;
-
-        document.getElementById("status").textContent =
-            data.status.toUpperCase();
-
-        if (data.venue !== undefined) {
-
-            document.getElementById("venue").textContent =
-                data.venue;
-
-        }
-
-        if (data.innings !== undefined) {
-
-            document.getElementById("innings").textContent =
-                data.innings;
-
-        }
-
-        document.getElementById("status").style.color =
-            data.status === "live" ? "#22c55e" :
-            data.status === "completed" ? "#38bdf8" :
-            "#f59e0b";
-
-    }
-
-
-    function addCommentary(text, wicket, boundary) {
-
-        const ball = document.createElement("div");
-
-        ball.className = "ball";
-
-        if (wicket) {
-            ball.classList.add("wicket");
-        }
-
-        if (boundary) {
-            ball.classList.add("boundary");
-        }
-
-        ball.textContent = text;
-
-        const commentary =
-            document.getElementById("commentary");
-
-        commentary.prepend(ball);
-
-        if (commentary.children.length > 100) {
-            commentary.lastElementChild.remove();
-        }
-
-    }
-
-
-    async function loadMatchData(matchId) {
-
-        const version = ++requestVersion;
-
-        const id = encodeURIComponent(matchId);
-
-        const [match, balls] = await Promise.all([
-
-            getJSON(`/api/matches/${id}`),
-
-            getJSON(`/api/matches/${id}/balls`)
-
-        ]);
-
-        if (
-            version !== requestVersion ||
-            matchId !== currentMatch
-        ) {
-            return;
-        }
-
-        updateScore(match);
-
-        document.getElementById("commentary")
-            .replaceChildren();
-
-        balls.slice(-100).forEach(ball => {
-
-            addCommentary(
-
-                `${ball.over}.${ball.ball_number} | ${ball.commentary}`,
-
-                ball.is_wicket,
-
-                ball.runs === 4 || ball.runs === 6
-
-            );
-
-        });
-
-    }
-
-
-    function connect(matchId) {
-
-        clearTimeout(reconnectTimer);
-
-        if (socket) {
-
-            socket.onclose = null;
-            socket.close();
-
-        }
-
-        const ws = new WebSocket(
-
-            `${protocol}//${location.host}/ws/matches/${encodeURIComponent(matchId)}/`
-
-        );
-
-        socket = ws;
-
-        ws.onopen = async function () {
-
-            if (socket !== ws) return;
-
-            document.getElementById("connection").textContent =
-                "🟢 Connected to live server";
-
-            try {
-
-                await loadMatchData(matchId);
-
-            } catch (error) {
-
-                console.error(error);
-
-            }
-
-        };
-
-
-        ws.onmessage = function (event) {
-
-            if (socket !== ws) return;
-
-            const data = JSON.parse(event.data);
-
-            if (data.runs === undefined) {
-                return;
-            }
-
-            updateScore(data);
-
-            loadMatchData(matchId).catch(console.error);
-
-        };
-
-
-        ws.onclose = function () {
-
-            if (socket !== ws) return;
-
-            document.getElementById("connection").textContent =
-                "🔴 Reconnecting...";
-
-            reconnectTimer = setTimeout(() => {
-
-                if (currentMatch === matchId) {
-                    connect(matchId);
-                }
-
-            }, 3000);
-
-        };
-
-
-        ws.onerror = function () {
-
-            console.error("WebSocket connection error");
-
-        };
-
-    }
-
-
-    async function changeMatch(matchId) {
-
-        currentMatch = matchId;
-
-        document.getElementById("commentary")
-            .replaceChildren();
-
-        document.getElementById("score").textContent =
-            "--/--";
-
-        connect(matchId);
-
-        try {
-
-            await loadMatchData(matchId);
-
-        } catch (error) {
-
-            console.error(error);
-
-        }
-
-    }
-
-
-    async function loadMatches() {
-
-        try {
-
-            const matches = await getJSON("/api/matches/");
-
-            select.replaceChildren();
-
-            matches.forEach(match => {
-
-                const option = document.createElement("option");
-
-                option.value = match.id;
-
-                option.textContent =
-                    `${match.team_a} vs ${match.team_b} — ${match.status.toUpperCase()}`;
-
-                select.appendChild(option);
-
-            });
-
-            if (matches.length === 0) {
-
-                document.getElementById("connection")
-                    .textContent = "No matches available";
-
-                return;
-
-            }
-
-            const requested = new URLSearchParams(
-                location.search
-            ).get("match");
-
-            const initial =
-
-                matches.find(m => m.id === requested) ||
-
-                matches.find(m => m.status === "live") ||
-
-                matches[0];
-
-            select.value = initial.id;
-
-            await changeMatch(initial.id);
-
-        } catch (error) {
-
-            document.getElementById("connection")
-                .textContent = "Unable to load matches";
-
-            console.error(error);
-
-        }
-
-    }
-
-
-    select.addEventListener("change", function () {
-
-        changeMatch(this.value);
-
-    });
-
-
-
-    function openFanChat() {
-
-        if (!currentMatch) {
-            alert("Please select a match.");
-            return;
-        }
-
-        window.location.href =
-            "/chat/" + encodeURIComponent(currentMatch) + "/";
-
-    }
-
-
-    function openPrediction() {
-
-        if (!currentMatch) {
-            alert("Please select a match.");
-            return;
-        }
-
-        window.location.href =
-            "/predictions/" + encodeURIComponent(currentMatch) + "/";
-
-    }
-
-
-    function openAnalytics() {
-
-        if (!currentMatch) {
-
-            alert("Please select a match.");
-
-            return;
-
-        }
-
-        window.location.href =
-            "/analytics/" + encodeURIComponent(currentMatch) + "/";
-
-    }
-
-    loadMatches();
-
-</script>
-
-
-<script>
-
-function openAdvancedScorecard() {
-
-    const matchId =
-        document.getElementById("matchSelect").value;
-
-    if (!matchId) {
-
-        alert("Please select a match.");
-
-        return;
-
-    }
-
-    window.location.href =
-        "/api/matches/" +
-        encodeURIComponent(matchId) +
-        "/scorecard/";
-
+const $ = id => document.getElementById(id);
+
+const authenticated =
+    {% if user.is_authenticated %}true{% else %}false{% endif %};
+
+let currentMatch = null;
+let matchData = null;
+let socket = null;
+let lastSeq = 0;
+let reconnectTimer = null;
+let generation = 0;
+let scoreRequest = 0;
+let activeCycle = null;
+
+const protocol =
+    location.protocol === 'https:' ? 'wss:' : 'ws:';
+
+function endpoint(suffix = '') {
+    return '/api/matches/' +
+        encodeURIComponent(currentMatch) + suffix;
 }
 
-</script>
+async function request(url, body) {
 
+    const options = {
+        credentials: 'same-origin'
+    };
+
+    if (body !== undefined) {
+        options.method = 'POST';
+        options.headers = {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector(
+                '[name=csrfmiddlewaretoken]'
+            ).value
+        };
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.error || data.detail || 'Request failed'
+        );
+    }
+
+    return data;
+}
+
+function updateScore(data) {
+
+    matchData = data;
+
+    $('teams').textContent =
+        data.team_a + ' vs ' + data.team_b;
+
+    $('venue').textContent = data.venue;
+    $('battingTeam').textContent =
+        data.batting_team || '';
+
+    $('score').textContent =
+        data.runs + '/' + data.wickets;
+
+    $('overs').textContent = data.overs;
+    $('runrate').textContent = data.run_rate;
+    $('innings').textContent = data.innings;
+
+    $('status').textContent =
+        data.status.toUpperCase();
+
+    $('cycle').textContent =
+        'Match cycle: ' + (data.cycle || 1);
+
+    $('target').textContent =
+        data.result ||
+        (data.innings === 2
+            ? 'Target: ' + data.target
+            : '');
+
+    const over = Math.floor(parseFloat(data.overs)) + 1;
+
+    $('predictionInfo').textContent =
+        'Predict runs in over ' + (over + 1) +
+        ' | Innings ' + data.innings;
+
+    document.querySelectorAll(
+        '.prediction-buttons button'
+    ).forEach(button => {
+        button.disabled =
+            !authenticated ||
+            data.status === 'completed' ||
+            over >= data.total_overs;
+    });
+}
+
+async function refreshScore() {
+
+    const version = generation;
+    const requestId = ++scoreRequest;
+
+    const data = await request(endpoint());
+
+    if (version === generation &&
+        requestId === scoreRequest) {
+        updateScore(data);
+    }
+}
+
+function addBall(ball) {
+
+    if (ball.seq <= lastSeq) return;
+
+    lastSeq = ball.seq;
+
+    if (activeCycle !== ball.cycle) {
+        $('feed').replaceChildren();
+        activeCycle = ball.cycle;
+    }
+
+    const row = document.createElement('div');
+
+    row.id = 'ball-' + ball.seq;
+    row.className = 'ball';
+
+    if (ball.is_wicket) {
+        row.classList.add('wicket');
+    }
+
+    if (ball.runs === 4 || ball.runs === 6) {
+        row.classList.add('boundary');
+    }
+
+    const title = document.createElement('small');
+
+    title.textContent =
+        'Innings ' + ball.innings +
+        ' | ' + ball.over + '.' + ball.ball_number;
+
+    const text = document.createElement('p');
+
+    text.className = 'ball-text';
+    text.textContent = ball.commentary;
+
+    row.append(title, text);
+
+    $('feed').prepend(row);
+
+    while ($('feed').children.length > 100) {
+        $('feed').lastElementChild.remove();
+    }
+}
+
+function connect() {
+
+    clearTimeout(reconnectTimer);
+
+    const version = generation;
+
+    if (socket) {
+        socket.onclose = null;
+        socket.close();
+    }
+
+    const url =
+        protocol + '//' + location.host +
+        '/ws?matchId=' +
+        encodeURIComponent(currentMatch) +
+        '&since=' + lastSeq;
+
+    const ws = new WebSocket(url);
+
+    socket = ws;
+
+    ws.onopen = () => {
+
+        if (socket !== ws) return;
+
+        $('connection').textContent = 'LIVE CONNECTED';
+
+        refreshScore().catch(console.error);
+    };
+
+    ws.onmessage = event => {
+
+        if (socket !== ws ||
+            version !== generation) return;
+
+        const data = JSON.parse(event.data);
+
+        if (data.type === 'ball') {
+
+            addBall(data);
+
+            refreshScore().catch(console.error);
+
+        } else if (data.type === 'commentary') {
+
+            const row = $('ball-' + data.seq);
+
+            if (row) {
+                row.querySelector('.ball-text')
+                    .textContent = data.commentary;
+            }
+        }
+    };
+
+    ws.onclose = () => {
+
+        if (socket !== ws ||
+            version !== generation) return;
+
+        $('connection').textContent = 'RECONNECTING...';
+
+        reconnectTimer = setTimeout(connect, 2000);
+    };
+
+    ws.onerror = () => {
+        if (socket === ws) {
+            $('connection').textContent =
+                'Connection interrupted';
+        }
+    };
+}
+
+async function refreshLeaderboard() {
+
+    if (!currentMatch) return;
+
+    const version = generation;
+
+    try {
+
+        const data = await request(endpoint('/leaderboard'));
+
+        if (version !== generation) return;
+
+        const rows = Array.isArray(data)
+            ? data
+            : data.leaderboard || [];
+
+        $('leaderboard').replaceChildren();
+
+        rows.forEach((item, index) => {
+
+            const tr = document.createElement('tr');
+
+            [
+                item.rank || index + 1,
+                item.name || item.username ||
+                    item.user || 'Fan',
+                item.points ?? item.total_points ?? 0
+            ].forEach(value => {
+
+                const td = document.createElement('td');
+
+                td.textContent = value;
+                tr.appendChild(td);
+            });
+
+            $('leaderboard').appendChild(tr);
+        });
+
+        $('leaderboardMessage').textContent =
+            rows.length ? '' : 'No settled predictions yet.';
+
+    } catch (error) {
+
+        if (version === generation) {
+            $('leaderboardMessage').textContent =
+                error.message;
+        }
+    }
+}
+
+async function predict(bucket) {
+
+    if (!authenticated) {
+        $('predictionMessage').textContent =
+            'Please log in to make a prediction.';
+        return;
+    }
+
+    if (!matchData) return;
+
+    const version = generation;
+
+    try {
+
+        await request(endpoint('/predictions'), {
+            innings: matchData.innings,
+            over: Math.floor(
+                parseFloat(matchData.overs)
+            ) + 1,
+            bucket: bucket
+        });
+
+        if (version === generation) {
+            $('predictionMessage').textContent =
+                'Prediction submitted: ' + bucket + ' runs';
+        }
+
+    } catch (error) {
+
+        if (version === generation) {
+            $('predictionMessage').textContent =
+                error.message;
+        }
+    }
+}
+
+$('askForm').addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    if (!authenticated) {
+        $('answer').textContent =
+            'Please log in to use Ask the Match.';
+        return;
+    }
+
+    if (!currentMatch) return;
+
+    const version = generation;
+
+    $('askButton').disabled = true;
+    $('answer').textContent = 'AI is analysing match data...';
+
+    try {
+
+        const data = await request(endpoint('/ask'), {
+            question: $('question').value.trim()
+        });
+
+        if (version === generation) {
+            $('answer').textContent = data.answer;
+        }
+
+    } catch (error) {
+
+        if (version === generation) {
+            $('answer').textContent = error.message;
+        }
+
+    } finally {
+        $('askButton').disabled = false;
+    }
+});
+
+async function changeMatch(id) {
+
+    generation++;
+    currentMatch = id;
+    matchData = null;
+    lastSeq = 0;
+    activeCycle = null;
+
+    $('feed').replaceChildren();
+    $('leaderboard').replaceChildren();
+    $('answer').textContent = '';
+    $('predictionMessage').textContent = '';
+    $('score').textContent = '--/--';
+
+    connect();
+
+    refreshScore().catch(console.error);
+    refreshLeaderboard();
+}
+
+function openPage(page) {
+
+    if (!currentMatch) return;
+
+    const id = encodeURIComponent(currentMatch);
+
+    location.href = page === 'scorecard'
+        ? '/api/matches/' + id + '/scorecard/'
+        : '/' + page + '/' + id + '/';
+}
+
+async function loadMatches() {
+
+    try {
+
+        const matches = await request('/api/matches');
+
+        $('matchSelect').replaceChildren();
+
+        matches.forEach(match => {
+
+            const option = document.createElement('option');
+
+            option.value = match.id;
+            option.textContent =
+                match.team_a + ' vs ' + match.team_b;
+
+            $('matchSelect').appendChild(option);
+        });
+
+        const requested =
+            new URLSearchParams(location.search).get('match');
+
+        const initial =
+            matches.find(m => m.id === requested) ||
+            matches.find(m => m.id === 'demo') ||
+            matches.find(m => m.status === 'live') ||
+            matches[0];
+
+        if (!initial) {
+            $('connection').textContent =
+                'No matches available';
+            return;
+        }
+
+        $('matchSelect').value = initial.id;
+
+        changeMatch(initial.id);
+
+    } catch (error) {
+
+        $('connection').textContent =
+            'Unable to load matches';
+
+        console.error(error);
+    }
+}
+
+$('matchSelect').addEventListener('change', event => {
+    changeMatch(event.target.value);
+});
+
+setInterval(refreshLeaderboard, 5000);
+
+loadMatches();
+
+</script>
 </body>
 </html>
