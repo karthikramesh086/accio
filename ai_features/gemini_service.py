@@ -279,7 +279,7 @@ def groq_moderation(prompt):
     import httpx
 
     api_key = os.getenv("GROQ_API_KEY", "").strip()
-    model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b").strip()
 
     if not api_key:
         return None
