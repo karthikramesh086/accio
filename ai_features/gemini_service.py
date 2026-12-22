@@ -35,7 +35,7 @@ def generate_ai_response(prompt, purpose="general"):
     try:
         cache = get_redis()
 
-        if cache.exists("gemini:cooldown"):
+        if cache.exists(f"gemini:cooldown:{model}"):
             return None
 
         if purpose == "commentary":
@@ -75,7 +75,7 @@ def generate_ai_response(prompt, purpose="general"):
         if str(code) == "429":
             try:
                 get_redis().setex(
-                    "gemini:cooldown", 900, "1"
+                    f"gemini:cooldown:{model}", 900, "1"
                 )
             except Exception:
                 pass
