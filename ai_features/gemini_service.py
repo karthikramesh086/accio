@@ -171,6 +171,84 @@ def generate_commentary(ball_data):
     return commentary
 
 
+def match_data_fallback(question, match_data):
+    q = question.lower().strip()
+
+    match = match_data.get("match", match_data)
+
+    if not isinstance(match, dict):
+        return None
+
+    unsupported = (
+        "international", "career", "world record",
+        "history", "centuries", "all time",
+        "all-time", "previous match"
+    )
+
+    if any(word in q for word in unsupported):
+        return (
+            "The supplied live match data cannot "
+            "answer this question."
+        )
+
+    runs = match.get("runs")
+    wickets = match.get("wickets")
+    overs = match.get("overs")
+    rate = match.get("run_rate")
+    batting = match.get("batting_team")
+    target = match.get("target")
+    remaining = match.get("balls_remaining")
+    required = match.get("runs_required")
+    required_rate = match.get("required_run_rate")
+    innings = match.get("innings")
+
+    prefix = "[Match data fallback] "
+
+    if "required run rate" in q:
+        if required_rate is not None and target:
+            return prefix + f"Required run rate: {required_rate}."
+        return prefix + "No active chase information is available."
+
+    if "runs required" in q or "runs needed" in q:
+        if required is not None and target:
+            return prefix + f"Runs required: {required}."
+        return prefix + "No active chase information is available."
+
+    if "target" in q:
+        if target:
+            return prefix + f"The target is {target} runs."
+        return prefix + "The target has not been set."
+
+    if "remaining" in q or "balls left" in q:
+        if remaining is not None:
+            return prefix + f"Balls remaining: {remaining}."
+
+    if "score" in q or "run rate" in q:
+        if None not in (runs, wickets, overs, rate):
+            return (
+                prefix
+                + f"{batting or 'Batting team'}: "
+                + f"{runs}/{wickets} after {overs} overs. "
+                + f"Run rate: {rate}."
+            )
+
+    if "wicket" in q and wickets is not None:
+        return (
+            prefix
+            + f"Wickets fallen in the current innings: {wickets}."
+        )
+
+    if "batting" in q and batting:
+        return prefix + f"{batting} is currently batting."
+
+    if "over" in q and overs is not None:
+        return prefix + f"Current overs: {overs}."
+
+    if "innings" in q and innings is not None:
+        return prefix + f"Current innings: {innings}."
+
+    return None
+
 def ask_match(question, match_data):
     prompt = (
         "Answer the cricket question using only the supplied data. "
@@ -181,12 +259,21 @@ def ask_match(question, match_data):
         + " Question: " + json.dumps(question)
     )
 
-    answer = generate_ai_response(
-        prompt, purpose="ask"
+    answer = generate_ai_response(prompt, purpose="ask")
+
+    if answer:
+        return answer
+
+    fallback = match_data_fallback(question, match_data)
+
+    if fallback:
+        return fallback
+
+    return (
+        "AI service is temporarily unavailable. "
+        "Please ask about the current score, wickets, "
+        "overs, run rate or batting team."
     )
-
-    return answer or "AI service is temporarily unavailable."
-
 
 def moderate_message(message):
     prompt = (
