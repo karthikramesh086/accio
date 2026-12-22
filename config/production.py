@@ -146,3 +146,6 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
     ],
 }
+
+# Email delivery is not required by the assignment.
+MAILERS = {'default': {'BACKEND': 'django.core.mail.backends.smtp.EmailBackend'}}
