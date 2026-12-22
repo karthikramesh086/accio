@@ -1,21 +1,15 @@
 import time
 
-from django.core.management.base import (
-    BaseCommand,
-    CommandError
-)
-
-from channels.layers import get_channel_layer
-from asgiref.sync import async_to_sync
+from django.core.management.base import BaseCommand, CommandError
 
 from matches.models import Match
 from matches.simulator import simulate_ball
-from matches.serializers import MatchSerializer
+from matches.broadcast import broadcast_ball
 
 
 class Command(BaseCommand):
 
-    help = 'Simulate a cricket match'
+    help = 'Simulate a cricket match with background AI commentary'
 
     def add_arguments(self, parser):
 
@@ -33,61 +27,33 @@ class Command(BaseCommand):
         delay = options['delay']
 
         if delay < 0:
-            raise CommandError(
-                'Delay cannot be negative.'
-            )
+            raise CommandError('Delay cannot be negative.')
 
         if not Match.objects.filter(pk=match_id).exists():
-
-            raise CommandError(
-                'Match does not exist.'
-            )
-
-        channel_layer = get_channel_layer()
+            raise CommandError('Match does not exist.')
 
         self.stdout.write(
-            self.style.SUCCESS(
-                'Starting cricket simulation...'
-            )
+            self.style.SUCCESS('Starting live AI cricket simulation')
         )
 
         try:
 
             while True:
 
+                started = time.monotonic()
+
                 ball = simulate_ball(match_id)
 
                 if ball is None:
-
-                    self.stdout.write(
-                        'Match already completed.'
-                    )
-
+                    self.stdout.write('Match completed.')
                     break
 
-                match = Match.objects.get(
-                    pk=match_id
-                )
+                broadcast_ball(ball)
 
-                payload = dict(
-                    MatchSerializer(match).data
-                )
-
-                payload['match_id'] = match.id
-
-                payload['commentary'] = ball.commentary
-
-                payload['ball_innings'] = ball.innings
-
-                async_to_sync(channel_layer.group_send)(
-                    f'match_{match_id}',
-                    {
-                        'type': 'score_update',
-                        'data': payload
-                    }
-                )
+                match = Match.objects.get(pk=match_id)
 
                 self.stdout.write(
+                    f'SEQ {ball.seq} | '
                     f'Innings {ball.innings} | '
                     f'{ball.over}.{ball.ball_number} | '
                     f'{ball.commentary}'
@@ -99,14 +65,6 @@ class Command(BaseCommand):
                     f'({match.overs})'
                 )
 
-                if match.innings == 2:
-
-                    self.stdout.write(
-                        f'Target: {match.target} | '
-                        f'Required: {match.runs_required} | '
-                        f'Balls: {match.balls_remaining}'
-                    )
-
                 if match.status == 'completed':
 
                     self.stdout.write(
@@ -115,22 +73,14 @@ class Command(BaseCommand):
                         )
                     )
 
-                    if match.engine_version == 2:
-
-                        self.stdout.write(
-                            self.style.SUCCESS(
-                                'Predictions automatically settled!'
-                            )
-                        )
-
                     break
 
-                time.sleep(delay)
+                elapsed = time.monotonic() - started
+
+                time.sleep(max(0, delay - elapsed))
 
         except KeyboardInterrupt:
 
             self.stdout.write(
-                self.style.WARNING(
-                    'Simulation paused.'
-                )
+                self.style.WARNING('Simulation paused.')
             )
