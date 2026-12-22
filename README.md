@@ -1,3 +1,7 @@
+# Live Deployment
+
+https://accio-production-5cdeb2b9.up.railway.app/
+
 # ACCIO - Krikbuzz Live
 
 A real-time cricket intelligence platform developed for
@@ -148,3 +152,4 @@ Enter passwords when prompted.
 The admin account has application-level permissions only.
 Passwords are configured during setup and are not stored
 in the source code.
+
