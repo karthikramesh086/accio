@@ -223,10 +223,50 @@ footer {
     .card { padding: 16px; }
     nav { padding: 15px; }
 }
+
+.grid > section,
+.grid > aside {
+    min-width: 0;
+}
+
+.skip-link {
+    position: absolute;
+    left: 10px;
+    top: -100px;
+    padding: 12px;
+    background: #facc15;
+    color: #080f1c;
+    z-index: 1000;
+}
+
+.skip-link:focus {
+    top: 10px;
+}
+
+.feed:focus-visible {
+    outline: 3px solid #facc15;
+    outline-offset: 3px;
+}
+
+@media(max-width:400px) {
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .prediction-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    nav a {
+        display: inline-block;
+        padding: 8px 0;
+    }
+}
+
 </style>
 </head>
 
-<body>
+<body><a class="skip-link" href="#main-content">Skip to main content</a>
 
 <nav>
     <div class="logo">ACCIO</div>
@@ -253,7 +293,7 @@ footer {
     <small>Demonstration using simulated cricket data.</small>
 </header>
 
-<main class="container">
+<main class="container" id="main-content">
 
     <label for="matchSelect">Select match</label>
     <select id="matchSelect">
@@ -283,7 +323,7 @@ footer {
                 <p id="venue" class="muted"></p>
                 <p id="battingTeam"></p>
 
-                <div class="score" id="score">--/--</div>
+                <div class="score" id="score" aria-live="polite" aria-atomic="true" aria-label="Current score">--/--</div>
 
                 <div class="stats">
                     <div class="stat">
@@ -309,7 +349,7 @@ footer {
                 <h2>Ball-by-Ball Commentary</h2>
                 <small>AI-enhanced live delivery updates</small>
 
-                <div id="feed" class="feed">
+                <div id="feed" class="feed" role="region" aria-label="Ball-by-ball commentary" tabindex="0">
                     <p class="muted">Waiting for deliveries...</p>
                 </div>
             </div>
@@ -353,7 +393,7 @@ footer {
                     <tbody id="leaderboard"></tbody>
                 </table>
 
-                <p id="leaderboardMessage" class="message"></p>
+                <p id="leaderboardMessage" class="message" role="status">Loading leaderboard...</p>
 
             </div>
 
@@ -576,7 +616,9 @@ function connect() {
 
         $('connection').textContent = 'LIVE CONNECTED';
 
-        refreshScore().catch(console.error);
+        refreshScore().catch(() => {
+    document.getElementById('connection').textContent = 'Unable to refresh score.';
+});
     };
 
     ws.onmessage = event => {
@@ -590,7 +632,9 @@ function connect() {
 
             addBall(data);
 
-            refreshScore().catch(console.error);
+            refreshScore().catch(() => {
+    document.getElementById('connection').textContent = 'Unable to refresh score.';
+});
 
         } else if (data.type === 'commentary') {
 
@@ -761,7 +805,9 @@ async function changeMatch(id) {
 
     connect();
 
-    refreshScore().catch(console.error);
+    refreshScore().catch(() => {
+    document.getElementById('connection').textContent = 'Unable to refresh score.';
+});
     refreshLeaderboard();
 }
 

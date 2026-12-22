@@ -88,6 +88,39 @@ Fan Chat | ACCIO
         cursor: not-allowed;
     }
 
+
+    #messages:empty::before {
+        content: "No messages yet. Start the conversation.";
+        color: #94a3b8;
+    }
+
+    #messages:focus-visible,
+    .chat-input input:focus-visible,
+    .chat-input button:focus-visible,
+    .chat-header a:focus-visible {
+        outline: 3px solid #facc15;
+        outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+        .chat-box {
+            padding: 12px;
+        }
+
+        .chat-input {
+            flex-direction: column;
+        }
+
+        .chat-message {
+            max-width: 95%;
+        }
+
+        #messages {
+            height: 50vh;
+            padding: 10px;
+        }
+    }
+
 </style>
 
 <div class="chat-box">
@@ -111,16 +144,16 @@ Fan Chat | ACCIO
 
     </h2>
 
-    <p id="connection">Connecting...</p>
+    <p id="connection" role="status">Connecting...</p>
 
-    <div id="messages"></div>
+    <div id="messages" role="log" aria-label="Fan chat messages" aria-live="polite" tabindex="0"></div>
 
-    <p id="error"></p>
+    <p id="error" role="alert"></p>
 
     <form id="chatForm" class="chat-input">
 
         <input
-            id="messageInput"
+            id="messageInput" aria-label="Your chat message"
             type="text"
             placeholder="Type your message..."
             maxlength="500"
