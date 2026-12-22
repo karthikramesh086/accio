@@ -1,7 +1,6 @@
 from django.db import transaction
 
 from matches.models import Ball
-
 from .models import OverPrediction
 
 
@@ -36,10 +35,11 @@ def calculate_points(predicted, actual):
 
 
 @transaction.atomic
-def settle_over_predictions(match_id, innings, over):
+def settle_over_predictions(match_id, innings, over, cycle=1):
 
     balls = Ball.objects.filter(
         match_id=match_id,
+        cycle=cycle,
         innings=innings,
         over=over
     )
@@ -53,6 +53,7 @@ def settle_over_predictions(match_id, innings, over):
 
     predictions = OverPrediction.objects.select_for_update().filter(
         match_id=match_id,
+        cycle=cycle,
         innings=innings,
         over=over,
         is_settled=False

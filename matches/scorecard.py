@@ -5,7 +5,7 @@ class CricketScorecard:
         self.match = match
 
         self.balls = list(
-            match.balls.all().order_by('seq')
+            match.balls.filter(cycle=match.cycle).order_by('seq')
         )
 
     def batting_stats(self, innings):

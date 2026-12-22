@@ -44,6 +44,7 @@ class MatchSerializer(serializers.ModelSerializer):
             'run_rate',
             'status',
             'engine_version',
+            'cycle',
             'batting_team',
             'bowling_team',
             'first_innings_runs',
@@ -66,6 +67,7 @@ class BallSerializer(serializers.ModelSerializer):
 
         fields = [
             'seq',
+            'cycle',
             'innings',
             'over',
             'ball_number',

@@ -26,7 +26,7 @@ def ask_match_api(request, match_id):
             status=400
         )
 
-    balls = list(match.balls.order_by('-seq')[:120])
+    balls = list(match.balls.filter(cycle=match.cycle).order_by('-seq')[:120])
 
     match_data = {
         'match': MatchSerializer(match).data,

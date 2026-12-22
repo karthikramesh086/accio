@@ -2,7 +2,6 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 from matches.models import Ball
-
 from .over_services import settle_over_predictions
 
 
@@ -14,6 +13,7 @@ def settle_completed_over(sender, instance, created, **kwargs):
 
     balls = Ball.objects.filter(
         match_id=instance.match_id,
+        cycle=instance.cycle,
         innings=instance.innings,
         over=instance.over
     )
@@ -27,5 +27,6 @@ def settle_completed_over(sender, instance, created, **kwargs):
         settle_over_predictions(
             instance.match_id,
             instance.innings,
-            instance.over
+            instance.over,
+            instance.cycle
         )

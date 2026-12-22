@@ -1,0 +1,29 @@
+services:
+  simulator:
+    build: .
+    restart: unless-stopped
+    entrypoint: ["python", "manage.py", "run_demo"]
+    env_file:
+      - .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.production
+      DATABASE_URL: postgresql://accio_user:${POSTGRES_PASSWORD}@db:5432/accio
+      REDIS_URL: redis://redis:6379/0
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      SECURE_SSL_REDIRECT: "False"
+      SECURE_HSTS_SECONDS: "0"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+  web:
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s

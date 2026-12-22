@@ -26,6 +26,8 @@ class Match(models.Model):
     wickets = models.PositiveIntegerField(default=0)
     legal_balls = models.PositiveIntegerField(default=0)
 
+    cycle = models.PositiveIntegerField(default=1)
+
     engine_version = models.PositiveIntegerField(default=1)
 
     first_innings_runs = models.PositiveIntegerField(default=0)
@@ -111,6 +113,8 @@ class Ball(models.Model):
         on_delete=models.CASCADE,
         related_name='balls'
     )
+
+    cycle = models.PositiveIntegerField(default=1)
 
     seq = models.PositiveIntegerField()
 

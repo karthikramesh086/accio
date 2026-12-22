@@ -42,10 +42,8 @@ def finish_match(match):
 
     match.save()
 
-    settle_predictions(
-        match.id,
-        match.winner
-    )
+    if match.cycle == 1:
+        settle_predictions(match.id, match.winner)
 
 
 @transaction.atomic
@@ -162,6 +160,7 @@ def simulate_ball(match_id):
     ball = Ball.objects.create(
         match=match,
         seq=last_seq + 1,
+        cycle=match.cycle,
         innings=innings,
         over=over,
         ball_number=ball_number,

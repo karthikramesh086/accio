@@ -91,6 +91,7 @@ def create_over_prediction(request, match_id):
 
         if Ball.objects.filter(
             match=match,
+            cycle=match.cycle,
             innings=innings,
             over=over
         ).exists():
@@ -103,6 +104,7 @@ def create_over_prediction(request, match_id):
         prediction, created = OverPrediction.objects.get_or_create(
             user=request.user,
             match=match,
+            cycle=match.cycle,
             innings=innings,
             over=over,
             defaults={'bucket': bucket}

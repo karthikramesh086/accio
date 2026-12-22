@@ -22,6 +22,8 @@ class OverPrediction(models.Model):
         related_name='over_predictions'
     )
 
+    cycle = models.PositiveIntegerField(default=1)
+
     innings = models.PositiveIntegerField()
 
     over = models.PositiveIntegerField()
@@ -46,7 +48,7 @@ class OverPrediction(models.Model):
 
         constraints = [
             models.UniqueConstraint(
-                fields=['user', 'match', 'innings', 'over'],
+                fields=['user', 'match', 'cycle', 'innings', 'over'],
                 name='unique_fan_over_prediction'
             )
         ]

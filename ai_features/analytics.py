@@ -9,6 +9,7 @@ class CricketAnalytics:
 
         self.balls = list(
             match.balls.filter(
+                cycle=match.cycle,
                 innings=match.innings
             ).order_by('seq')
         )
@@ -176,7 +177,7 @@ class CricketAnalytics:
         result = getattr(match, 'prediction_result', None)
 
         winner = match.winner or (
-            result.winner if result else ''
+            result.winner if result and match.cycle == 1 else ''
         )
 
         if winner == 'Tie':
