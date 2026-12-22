@@ -53,3 +53,15 @@ when enhanced AI commentary is unavailable.
 
 API credentials must be supplied through environment
 variables and must not be included in the public repository.
+
+## AI Quota Management
+
+- Equivalent delivery outcomes reuse cached AI commentary.
+- Successful commentary is cached for seven days.
+- New commentary requests have a fixed-window budget of 300 requests per 24 hours.
+- HTTP 429 triggers a shared Redis cooldown of 15 minutes.
+- Chat moderation rejects requests with HTTP 503 when AI is unavailable.
+- Basic fallback commentary is not AI-generated.
+
+The latest Gemini connectivity test returned HTTP 429.
+Full live AI integration retesting remains pending.

@@ -68,8 +68,8 @@ The demo simulator starts automatically.
 | M2 Live feed and scoreboard | Implemented |
 | M3 WebSocket and reconnection | Local tests passed |
 | M4 Predictions and leaderboard | Implemented |
-| M5 Fan chat and moderation | Implemented |
-| M6 AI commentary and Q&A | Implemented with fallback |
+| M5 Fan chat and moderation | Rate limiting verified; live AI moderation retest pending |
+| M6 AI commentary and Q&A | Implemented; live retest blocked by Gemini quota |
 | M7 Responsive interface | Implemented; accessibility review pending |
 
 ## API Endpoints
@@ -102,6 +102,9 @@ Verified local results:
 - Maximum client delivery spread: 136 milliseconds
 - Ordered delivery: Passed
 - Reconnection and missed-ball recovery: Passed
+- 90-second idle WebSocket connection: Passed
+- Five-message chat rate limit: Passed
+- Ten-second rate-limit recovery: Passed
 
 Delivery spread is not absolute server-to-client latency.
 
@@ -115,7 +118,7 @@ Delivery spread is not absolute server-to-client latency.
 ## Known Limitations
 
 - Public deployment verification is pending.
-- AI functionality depends on Gemini availability and quota.
+- AI functionality depends on Gemini availability and quota. The latest live request returned HTTP 429.
 - Basic commentary is retained if AI generation fails.
 - Large-scale production performance has not been validated.
 - Evaluator accounts can be created using create_demo_users.
@@ -145,4 +148,3 @@ Enter passwords when prompted.
 The admin account has application-level permissions only.
 Passwords are configured during setup and are not stored
 in the source code.
-

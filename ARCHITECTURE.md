@@ -154,3 +154,16 @@ Local testing passed with 50 concurrent clients, 136 ms maximum delivery spread 
 - Large-scale performance optimization
 - Production monitoring and alerting
 
+## 13. Reliability and AI Availability
+
+Production Redis channel connections use an unrestricted
+socket read timeout to support idle WebSocket connections.
+
+A 90-second idle connection test passed locally.
+
+Redis also provides AI commentary caching, request budgeting
+and a shared cooldown when the AI provider returns HTTP 429.
+
+Chat moderation fails closed when AI is unavailable.
+Fallback commentary preserves the live feed but does not
+replace verified AI-generated commentary.

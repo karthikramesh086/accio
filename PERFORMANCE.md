@@ -43,3 +43,13 @@ Delivery spread measures the difference in arrival times
 between clients, not absolute server-to-client latency.
 
 Public deployment performance requires separate testing.
+
+## Additional Reliability Tests
+
+- Idle WebSocket connection: 90 seconds
+- WebSocket ping response after idle period: Passed
+- Five messages within ten seconds: Allowed
+- Sixth message within ten seconds: Blocked
+- Rate-limit recovery after ten seconds: Passed
+
+All results were verified in the local Docker environment.
