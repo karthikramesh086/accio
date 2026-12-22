@@ -1,3 +1,4 @@
+from .simulation_api import simulate_match_api
 from django.urls import path
 
 from . import views
@@ -12,6 +13,7 @@ from fanchat.api import chat_api
 
 
 urlpatterns = [
+    path('<str:match_id>/simulate', simulate_match_api),
 
     path('', views.match_list, name='match_list'),
 

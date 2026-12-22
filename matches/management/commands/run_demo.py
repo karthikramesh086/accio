@@ -1,4 +1,5 @@
 import time
+from django.db import connection
 
 from django.core.management.base import BaseCommand
 
@@ -13,6 +14,32 @@ class Command(BaseCommand):
     help = 'Run the continuous ACCIO demo cricket match'
 
     def handle(self, *args, **options):
+
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT pg_try_advisory_lock(%s)",
+                [92731001]
+            )
+            acquired = cursor.fetchone()[0]
+
+        if not acquired:
+            self.stdout.write(
+                self.style.WARNING(
+                    'Demo simulator is already running.'
+                )
+            )
+            return
+
+        try:
+            self.run_simulation(*args, **options)
+        finally:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT pg_advisory_unlock(%s)",
+                    [92731001]
+                )
+
+    def run_simulation(self, *args, **options):
 
         match, created = Match.objects.get_or_create(
             id='demo',
