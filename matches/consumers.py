@@ -127,3 +127,7 @@ class MatchConsumer(AsyncJsonWebsocketConsumer):
         return list(
             BallSerializer(balls, many=True).data
         )
+
+    async def commentary_update(self, event):
+
+        await self.send_json(event['data'])

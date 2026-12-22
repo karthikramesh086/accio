@@ -1,10 +1,15 @@
 import logging
-from threading import BoundedSemaphore
-from concurrent.futures import ThreadPoolExecutor
 
+from concurrent.futures import ThreadPoolExecutor
+from threading import BoundedSemaphore
+
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from django.db import close_old_connections
 
-from ai_features.gemini_service import generate_commentary
+from matches.models import Ball
+from .gemini_service import generate_commentary
+
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +22,6 @@ def update_commentary(ball_id):
     close_old_connections()
 
     try:
-        from matches.models import Ball
 
         ball = Ball.objects.get(pk=ball_id)
 
@@ -35,15 +39,37 @@ def update_commentary(ball_id):
 
         commentary = generate_commentary(ball_data)
 
-        if commentary:
-            Ball.objects.filter(pk=ball_id).update(
-                commentary=commentary[:500]
-            )
+        if not commentary:
+            return
+
+        commentary = commentary[:500]
+
+        Ball.objects.filter(pk=ball_id).update(
+            commentary=commentary
+        )
+
+        channel_layer = get_channel_layer()
+
+        async_to_sync(channel_layer.group_send)(
+            f'match_{ball.match_id}',
+            {
+                'type': 'commentary_update',
+                'data': {
+                    'type': 'commentary',
+                    'match_id': ball.match_id,
+                    'cycle': ball.cycle,
+                    'seq': ball.seq,
+                    'commentary': commentary
+                }
+            }
+        )
 
     except Exception:
-        logger.exception('AI commentary generation failed')
+
+        logger.exception('AI commentary update failed.')
 
     finally:
+
         close_old_connections()
         slots.release()
 
@@ -59,4 +85,5 @@ def queue_commentary(ball_id):
 
     except Exception:
         slots.release()
+        logger.exception('Unable to queue commentary.')
         return False
