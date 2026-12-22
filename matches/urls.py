@@ -7,6 +7,9 @@ from predictions.api import (
     over_leaderboard
 )
 
+from ai_features.api import ask_match_api
+from fanchat.api import chat_api
+
 
 urlpatterns = [
 
@@ -45,9 +48,20 @@ urlpatterns = [
     ),
 
     path(
+        '<str:match_id>/ask',
+        ask_match_api,
+        name='ask_match'
+    ),
+
+    path(
+        '<str:match_id>/chat',
+        chat_api,
+        name='chat_api'
+    ),
+
+    path(
         '<str:match_id>',
         views.match_detail,
         name='match_detail'
     ),
-
 ]

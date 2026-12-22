@@ -1,11 +1,9 @@
-import hashlib
-import time
-
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from channels.db import database_sync_to_async
 
 from matches.models import Match
 from .models import ChatMessage
+from .services import process_chat_message, chat_group_name
 
 
 class ChatConsumer(AsyncJsonWebsocketConsumer):
@@ -13,28 +11,19 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
     async def connect(self):
 
         self.joined = False
-
         self.user = self.scope['user']
 
         if not self.user.is_authenticated:
-
             await self.close(code=4401)
             return
 
         self.match_id = self.scope['url_route']['kwargs']['match_id']
 
         if not await self.match_exists():
-
             await self.close(code=4404)
             return
 
-        room_hash = hashlib.sha256(
-            self.match_id.encode()
-        ).hexdigest()
-
-        self.room_group_name = f'chat_{room_hash}'
-
-        self.last_message_time = 0
+        self.room_group_name = chat_group_name(self.match_id)
 
         await self.channel_layer.group_add(
             self.room_group_name,
@@ -50,13 +39,10 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             'message': 'Connected to fan chat'
         })
 
-        history = await self.get_history()
-
         await self.send_json({
             'type': 'history',
-            'messages': history
+            'messages': await self.get_history()
         })
-
 
     async def disconnect(self, close_code):
 
@@ -67,51 +53,27 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
                 self.channel_name
             )
 
-
     async def receive_json(self, content, **kwargs):
 
         if not isinstance(content, dict):
             return
 
-        message = content.get('message', '')
+        message = content.get(
+            'message',
+            content.get('text', '')
+        )
 
-        if not isinstance(message, str):
-            return
+        data, error, status_code = await self.process_message(message)
 
-        message = message.strip()
-
-        if not message:
-
-            await self.send_json({
-                'type': 'error',
-                'message': 'Message cannot be empty.'
-            })
-
-            return
-
-        if len(message) > 500:
+        if error:
 
             await self.send_json({
                 'type': 'error',
-                'message': 'Maximum 500 characters allowed.'
+                'message': error,
+                'status': status_code
             })
 
             return
-
-        current_time = time.monotonic()
-
-        if current_time - self.last_message_time < 1:
-
-            await self.send_json({
-                'type': 'error',
-                'message': 'Please wait before sending another message.'
-            })
-
-            return
-
-        self.last_message_time = current_time
-
-        data = await self.save_message(message)
 
         await self.channel_layer.group_send(
             self.room_group_name,
@@ -121,14 +83,12 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             }
         )
 
-
     async def chat_message(self, event):
 
         await self.send_json({
             'type': 'message',
             **event['data']
         })
-
 
     @database_sync_to_async
     def match_exists(self):
@@ -137,24 +97,14 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             pk=self.match_id
         ).exists()
 
-
     @database_sync_to_async
-    def save_message(self, message):
+    def process_message(self, message):
 
-        chat = ChatMessage.objects.create(
-            match_id=self.match_id,
-            user_id=self.user.id,
-            message=message
+        return process_chat_message(
+            self.user,
+            self.match_id,
+            message
         )
-
-        return {
-            'id': chat.id,
-            'user_id': self.user.id,
-            'username': self.user.name or self.user.username,
-            'message': chat.message,
-            'timestamp': chat.created_at.isoformat()
-        }
-
 
     @database_sync_to_async
     def get_history(self):
